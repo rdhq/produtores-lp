@@ -1,0 +1,11 @@
+# Material de referência / design (não vai pro deploy)
+assets/
+
+# Dependências e build
+node_modules/
+.vercel/
+.DS_Store
+*.log
+
+# Arquivos do Windows/Zone.Identifier
+*:Zone.Identifier

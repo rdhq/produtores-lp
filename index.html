@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MONOLITO · Produtora de experiências underground</title>
+<meta name="description" content="MONOLITO é a produtora por trás do Sad Baile. Produção completa de eventos underground, do conceito ao amanhecer, para produtores que querem construir algo memorável." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="MONOLITO" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:title" content="MONOLITO · Produtora de experiências underground" />
+<meta property="og:description" content="Do conceito ao amanhecer. Produção completa de eventos para produtores." />
+
+<!-- ===================== FONTS ===================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<!-- ===================== ICONS ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
+
+<!-- ===================== TAILWIND ===================== -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif'],
+          mono: ['Space Mono', 'monospace'],
+          poster: ['Bebas Neue', 'sans-serif'],
+        },
+        colors: {
+          neutral: { 850: '#1f1f1f', 950: '#0a0a0a' },
+          aura: { DEFAULT: '#8b5cf6', deep: '#6d28d9', soft: 'rgba(139,92,246,.08)' },
+        },
+        backgroundImage: { 'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))' },
+      },
+    },
+  };
+</script>
+
+<!-- ===================== GSAP ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- ===================== CORE STYLES (NOIR design system) ===================== -->
+<style>
+  :root {
+    --mouse-x: 0px; --mouse-y: 0px;
+    --bg: #050505; --bg-soft: #0a0a0a; --card: #111111;
+    --line: rgba(255,255,255,0.08); --line-strong: rgba(255,255,255,0.16);
+    --text: #f5f5f5; --muted: #a8a8a8; --dim: #6b6b6b;
+    --aura: #8b5cf6; --aura-deep: #6d28d9; --aura-glow: rgba(139,92,246,0.35); --aura-soft: rgba(139,92,246,0.08);
+    --blue: #60a5fa; --blue-deep: #2563eb;
+    --green: #10b981; --orange: #f97316; --red: #ef4444;
+    --radius-sm: 8px; --radius: 16px; --radius-lg: 24px; --radius-xl: 32px;
+    --t-fast: 0.18s cubic-bezier(0.16,1,0.3,1); --t: 0.3s cubic-bezier(0.16,1,0.3,1); --t-slow: 0.7s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  * { scroll-behavior: smooth; }
+  body { background-color: var(--bg); color: #e5e5e5; overflow-x: hidden; cursor: none; }
+  @media (max-width: 1024px) { body { cursor: auto; } }
+  ::selection { background: var(--aura); color: #fff; }
+
+  /* Custom cursor */
+  .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; border-radius: 9999px; pointer-events: none; z-index: 99999; mix-blend-mode: difference; }
+  .cursor-dot { width: 6px; height: 6px; background: #fff; transform: translate(-50%,-50%); }
+  .cursor-ring { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.6); transform: translate(-50%,-50%); transition: width .25s ease, height .25s ease, background .25s ease, border-color .25s ease; }
+  .cursor-ring.is-hover { width: 56px; height: 56px; background: rgba(139,92,246,0.18); border-color: var(--aura); }
+  @media (max-width: 1024px) { .cursor-dot, .cursor-ring { display: none; } }
+
+  /* Hero canvas */
+  #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.45; }
+
+  /* Glassmorphism */
+  .glass-panel { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+
+  /* Spotlight card */
+  .spotlight-card { position: relative; overflow: hidden; background: rgba(20,20,20,0.4); border: 1px solid rgba(255,255,255,0.08); }
+  .spotlight-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(139,92,246,0.14), transparent 40%); opacity: 0; transition: opacity 0.5s; pointer-events: none; z-index: 2; }
+  .spotlight-card:hover::before { opacity: 1; }
+
+  /* Gradient masked borders */
+  [style*="--border-gradient"]::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: var(--border-radius-before, inherit); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; background: var(--border-gradient); pointer-events: none; }
+
+  /* Film grain */
+  @keyframes grain { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-5%,-10%)} 20%{transform:translate(-15%,5%)} 30%{transform:translate(7%,-25%)} 40%{transform:translate(-5%,25%)} 50%{transform:translate(-15%,10%)} 60%{transform:translate(15%,0%)} 70%{transform:translate(0%,15%)} 80%{transform:translate(3%,35%)} 90%{transform:translate(-10%,10%)} }
+  .bg-grain::after { content: ""; height: 300%; width: 300%; position: fixed; top: -100%; left: -100%; background-image: url("https://upload.wikimedia.org/wikipedia/commons/7/76/Noise.png"); opacity: 0.045; animation: grain 8s steps(10) infinite; pointer-events: none; z-index: 9998; }
+
+  /* Sticky hero */
+  .sticky-wrapper { position: relative; height: 250vh; }
+  .sticky-content { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+  /* Glows */
+  .text-glow { text-shadow: 0 0 24px rgba(139,92,246,0.45); }
+  .text-glow-white { text-shadow: 0 0 22px rgba(255,255,255,0.35); }
+  .ring-glow { box-shadow: 0 0 0 1px var(--line), 0 18px 60px -12px var(--aura-glow); }
+
+  /* Aurora */
+  @keyframes auroraDrift { 0%{transform:translate3d(-8%,-6%,0) scale(1)} 33%{transform:translate3d(6%,4%,0) scale(1.15)} 66%{transform:translate3d(-4%,8%,0) scale(0.95)} 100%{transform:translate3d(-8%,-6%,0) scale(1)} }
+  .aurora { position: absolute; border-radius: 9999px; filter: blur(120px); pointer-events: none; will-change: transform; }
+  .aurora-a { background: radial-gradient(circle, rgba(139,92,246,0.22), transparent 60%); animation: auroraDrift 18s ease-in-out infinite; }
+  .aurora-b { background: radial-gradient(circle, rgba(96,165,250,0.16), transparent 60%); animation: auroraDrift 24s ease-in-out infinite reverse; }
+  .aurora-c { background: radial-gradient(circle, rgba(109,40,217,0.18), transparent 60%); animation: auroraDrift 30s ease-in-out infinite; }
+
+  /* Animated grid */
+  @keyframes gridPan { from { background-position: 0 0; } to { background-position: 64px 64px; } }
+  .bg-grid { background-image: linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px); background-size: 64px 64px; animation: gridPan 14s linear infinite; -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%); }
+
+  /* Scroll reveal */
+  .scroll-reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(0.2,0.8,0.2,1), transform .8s cubic-bezier(0.2,0.8,0.2,1); }
+  .scroll-reveal.active { opacity: 1; transform: translateY(0); }
+
+  /* Marquee */
+  .marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent, white 12%, white 88%, transparent); mask-image: linear-gradient(90deg, transparent, white 12%, white 88%, transparent); }
+  @keyframes marqueeLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes marqueeRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  .animate-marquee-left { animation: marqueeLeft 36s linear infinite; }
+  .animate-marquee-right { animation: marqueeRight 40s linear infinite; }
+  .marquee-group:hover .animate-marquee-left, .marquee-group:hover .animate-marquee-right { animation-play-state: paused; }
+
+  /* Shine */
+  @keyframes shine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(220%) skewX(-20deg); } }
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after { content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); transform: translateX(-120%) skewX(-20deg); pointer-events: none; }
+  .btn-shine:hover::after { animation: shine 0.9s cubic-bezier(0.2,0.8,0.2,1); }
+
+  /* Gradient text */
+  .text-gradient { background: linear-gradient(120deg, #fff 0%, #c4b5fd 45%, #8b5cf6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Conic ring */
+  @keyframes spin360 { to { transform: rotate(360deg); } }
+  .conic-ring { position: relative; }
+  .conic-ring::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1; background: conic-gradient(from 0deg, transparent 0%, var(--aura) 25%, transparent 50%, var(--blue) 75%, transparent 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin360 4s linear infinite; opacity: 0.9; }
+
+  /* Float */
+  @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .float { animation: floatY 6s ease-in-out infinite; }
+
+  /* Tooltip */
+  .tip { position: relative; }
+  .tip > .tip-bubble { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(6px) scale(0.96); opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity .2s ease, transform .2s cubic-bezier(0.16,1,0.3,1); }
+  .tip:hover > .tip-bubble { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  /* Nav underline */
+  .nav-link { position: relative; }
+  .nav-link::after { content: ""; position: absolute; left: 0; bottom: -4px; height: 1px; width: 0; background: linear-gradient(90deg, var(--aura), var(--blue)); transition: width .3s cubic-bezier(0.16,1,0.3,1); }
+  .nav-link:hover::after { width: 100%; }
+
+  /* Mobile menu */
+  .mobile-menu { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .mobile-menu.open { opacity: 1; pointer-events: auto; }
+
+  /* Form inputs */
+  .ds-input { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--line); border-radius: 12px; color: #fff; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 14px; outline: none; transition: all .3s cubic-bezier(0.16,1,0.3,1); }
+  .ds-input::placeholder { color: rgba(255,255,255,0.3); }
+  .ds-input:focus { border-color: var(--aura); box-shadow: 0 0 0 3px var(--aura-soft); }
+</style>
+</head>
+
+<body class="bg-grain antialiased font-sans">
+
+<!-- ===================== CUSTOM CURSOR ===================== -->
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- ===================== TOP NAVBAR ===================== -->
+<header class="fixed top-0 inset-x-0 z-50 px-4 pt-4" id="topbar" style="transform: translateY(0);">
+  <div class="max-w-7xl mx-auto glass-panel rounded-full px-5 py-3 flex items-center justify-between shadow-2xl">
+    <a href="#home" class="font-display font-bold text-lg tracking-tight flex items-center gap-2 hover-magnet">
+      <span class="inline-grid place-items-center w-7 h-7 rounded-lg bg-white text-black font-poster text-lg leading-none">M</span>
+      <span>MONOLITO<span class="text-aura">.</span></span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-neutral-300">
+      <a href="#manifesto" class="nav-link hover:text-white transition hover-magnet">Manifesto</a>
+      <a href="#servicos" class="nav-link hover:text-white transition hover-magnet">Serviços</a>
+      <a href="#numeros" class="nav-link hover:text-white transition hover-magnet">Números</a>
+      <a href="#cases" class="nav-link hover:text-white transition hover-magnet">Cases</a>
+      <a href="#processo" class="nav-link hover:text-white transition hover-magnet">Processo</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="#contato" class="btn-shine hover-magnet group hidden sm:inline-flex items-center gap-2 rounded-full bg-white text-black font-semibold text-sm h-10 px-5 hover:scale-[1.03] transition-transform duration-300">
+        <span>Solicitar proposta</span>
+        <iconify-icon icon="solar:arrow-right-linear" width="18" class="transition-transform group-hover:translate-x-1"></iconify-icon>
+      </a>
+      <button onclick="document.getElementById('mobileMenu').classList.toggle('open')" class="md:hidden w-10 h-10 grid place-items-center rounded-full bg-white/5 border border-white/10 text-white">
+        <iconify-icon icon="solar:hamburger-menu-linear" width="22"></iconify-icon>
+      </button>
+    </div>
+  </div>
+  <!-- mobile dropdown -->
+  <div id="mobileMenu" class="mobile-menu md:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-[24px] p-5 flex flex-col gap-1 text-center">
+    <a href="#manifesto" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="py-3 text-lg font-medium text-white/80 hover:text-white transition">Manifesto</a>
+    <a href="#servicos" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="py-3 text-lg font-medium text-white/80 hover:text-white transition">Serviços</a>
+    <a href="#numeros" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="py-3 text-lg font-medium text-white/80 hover:text-white transition">Números</a>
+    <a href="#cases" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="py-3 text-lg font-medium text-white/80 hover:text-white transition">Cases</a>
+    <a href="#processo" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="py-3 text-lg font-medium text-white/80 hover:text-white transition">Processo</a>
+    <a href="#contato" onclick="document.getElementById('mobileMenu').classList.remove('open')" class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-white text-black font-semibold py-3">Solicitar proposta <iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon></a>
+  </div>
+</header>
+
+<!-- ===================== HERO (DOOR REVEAL) ===================== -->
+<section class="sticky-wrapper bg-black" id="home">
+  <div class="sticky-content w-full h-screen">
+    <canvas id="hero-canvas" height="1080" width="1920"></canvas>
+
+    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div class="aurora aurora-a" style="width:48vw;height:48vw;top:-10%;left:-6%;"></div>
+      <div class="aurora aurora-b" style="width:42vw;height:42vw;bottom:-12%;right:-8%;"></div>
+      <div class="aurora aurora-c" style="width:38vw;height:38vw;top:30%;left:40%;"></div>
+    </div>
+
+    <!-- blurred bg reveal (real acervo image) -->
+    <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none" id="hero-bg-image" style="filter: blur(10px); opacity: 0; transform: scale(0.9); transition: none;">
+      <div class="w-full h-full bg-cover bg-center opacity-40 mix-blend-screen" style="background-image:url('img/hero-bg.jpg')"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black"></div>
+    </div>
+
+    <!-- DOORS: MONO | LITO -->
+    <div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none overflow-hidden">
+      <div class="absolute right-[50%] h-full flex flex-col justify-center items-end pr-2 md:pr-8 bg-black z-30 w-[60vw] md:w-[55vw] will-change-transform border-r border-white/10" id="door-left" style="transform: translateX(0vw); opacity: 1;">
+        <h1 class="font-display font-bold text-[13vw] leading-none text-white tracking-tighter whitespace-nowrap mix-blend-exclusion opacity-90">MONO</h1>
+        <p class="text-white/40 text-right w-full pr-2 mt-4 font-mono text-xs tracking-widest uppercase">PRODUTORA DE</p>
+      </div>
+      <div class="absolute left-[50%] h-full flex flex-col justify-center items-start pl-2 md:pl-8 bg-black z-30 w-[60vw] md:w-[55vw] will-change-transform border-l border-white/10" id="door-right" style="transform: translateX(0vw); opacity: 1;">
+        <h1 class="font-display font-light text-[13vw] leading-none text-white tracking-tighter whitespace-nowrap mix-blend-exclusion opacity-90">LITO</h1>
+        <p class="text-white/40 text-left w-full pl-2 mt-4 font-mono text-xs tracking-widest uppercase">EXPERIÊNCIAS</p>
+      </div>
+    </div>
+
+    <!-- HERO CONTENT -->
+    <div class="z-20 text-center px-6 relative" id="hero-content" style="opacity: 0; transform: translateY(38px);">
+      <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-neutral-200 backdrop-blur-md mb-8 hover-magnet">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-aura opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-aura"></span>
+        </span>
+        Produtora full service · A máquina por trás do Sad Baile
+      </div>
+      <h2 class="text-5xl md:text-7xl lg:text-8xl font-display font-semibold text-white tracking-tight mb-6 leading-[0.9]">
+        Produzimos a festa
+        <br />
+        <span class="font-display font-light text-gradient">que você imaginou.</span>
+      </h2>
+      <p class="max-w-xl mx-auto text-neutral-400 text-base md:text-lg leading-relaxed mb-10">
+        Você traz o conceito e o orçamento. A <span class="font-display font-medium text-white/90">MONOLITO</span>
+        assume o evento inteiro: identidade, lineup, estrutura, bilheteria e operação. Você assina. A gente constrói.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 items-center justify-center">
+        <a href="#cases" class="btn-shine hover-magnet group inline-flex items-center justify-center gap-2 font-medium text-neutral-950 bg-white h-12 rounded-full px-8 hover:scale-105 transition-all duration-300">
+          <span class="text-sm">Ver cases</span>
+          <iconify-icon icon="solar:arrow-right-linear" width="20" class="transition-transform group-hover:translate-x-1"></iconify-icon>
+        </a>
+        <a href="#contato" class="hover-magnet group inline-flex items-center justify-center gap-2 font-medium text-white border border-white/15 bg-white/5 backdrop-blur-md h-12 rounded-full px-8 hover:bg-white/10 hover:border-white/25 transition-all duration-300">
+          <iconify-icon icon="solar:magic-stick-3-linear" width="20" class="text-aura"></iconify-icon>
+          <span class="text-sm">Solicitar proposta</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 text-white/40" id="scroll-hint">
+      <span class="font-mono text-[10px] tracking-[0.3em] uppercase">Role para revelar</span>
+      <iconify-icon icon="solar:double-alt-arrow-down-linear" width="20" class="float"></iconify-icon>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MARQUEE STRIP ===================== -->
+<div class="bg-black border-y border-white/5 py-5 overflow-hidden marquee-group">
+  <div class="marquee-mask flex">
+    <div class="animate-marquee-left flex shrink-0 items-center gap-10 pr-10">
+      <span class="font-poster text-2xl tracking-wide text-white/70">CONCEITO &amp; BRANDING</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">LINEUP</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">ESTRUTURA TÉCNICA</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">BILHETERIA</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">MARKETING</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">OPERAÇÃO</span><span class="text-aura">✦</span>
+    </div>
+    <div class="animate-marquee-left flex shrink-0 items-center gap-10 pr-10" aria-hidden="true">
+      <span class="font-poster text-2xl tracking-wide text-white/70">CONCEITO &amp; BRANDING</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">LINEUP</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">ESTRUTURA TÉCNICA</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">BILHETERIA</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">MARKETING</span><span class="text-aura">✦</span>
+      <span class="font-poster text-2xl tracking-wide text-white/70">OPERAÇÃO</span><span class="text-aura">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MANIFESTO ===================== -->
+<section class="relative overflow-hidden bg-black pt-32 pb-32 px-6 text-center" id="manifesto">
+  <div class="absolute inset-0 bg-grid opacity-60 pointer-events-none"></div>
+  <div class="aurora aurora-a" style="width:42vw;height:42vw;top:-8%;left:50%;transform:translateX(-50%);opacity:.5;"></div>
+  <div class="max-w-4xl mx-auto relative z-10">
+    <span class="font-mono text-xs text-aura tracking-widest uppercase mb-6 block scroll-reveal">Manifesto</span>
+    <h2 class="text-3xl md:text-5xl lg:text-6xl font-display font-semibold text-white tracking-tight leading-[1.05] mb-8 scroll-reveal">
+      Qualquer um aluga um galpão.
+      <br />
+      <span class="font-display font-light text-gradient">Poucos constroem uma noite</span> que ninguém esquece.
+    </h2>
+    <p class="max-w-2xl mx-auto text-neutral-400 text-base md:text-lg leading-relaxed scroll-reveal">
+      Nascemos na rua, no concreto e no bass. Aprendemos a produzir do jeito difícil e transformamos isso em método.
+      Hoje colocamos essa máquina à disposição de produtores que têm a visão, mas precisam de quem execute com a mesma
+      obsessão por detalhe. Da identidade visual ao último copo do open bar.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== SERVIÇOS ===================== -->
+<section class="relative overflow-hidden bg-neutral-950 border-y border-white/5 pt-32 pb-32 px-6" id="servicos">
+  <div class="absolute right-0 top-0 w-[40%] h-[40%] bg-aura/10 blur-[120px] rounded-full pointer-events-none"></div>
+  <div class="absolute bottom-0 left-0 w-[40%] h-[40%] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-16 scroll-reveal">
+      <div>
+        <span class="font-mono text-xs text-aura tracking-widest uppercase mb-3 block>01 · O que entregamos</span>
+        <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">Produção <span class="font-display font-light text-white/45">completa</span></h2>
+      </div>
+      <p class="text-neutral-400 max-w-sm mt-4 md:mt-0 text-sm leading-relaxed">
+        Full service de verdade. Você traz o conceito e o orçamento. A MONOLITO assume a operação inteira, ponta a ponta, sob a sua marca.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- card template -->
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(139,92,246,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">01</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:magic-stick-3-linear" width="24" class="text-aura"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Conceito &amp; Branding</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Naming, identidade visual, key art, social e a narrativa que faz o seu evento parecer inevitável.</p>
+      </div>
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(96,165,250,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">02</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:music-note-2-linear" width="24" class="text-blue-300"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Curadoria de lineup</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Booking de DJs e artistas, negociação de cachê, rider técnico e a leitura de pista que conecta som e público.</p>
+      </div>
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(139,92,246,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">03</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:speaker-linear" width="24" class="text-aura"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Estrutura Técnica</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Som, luz, palco, LED, cenografia brutalista e toda a engenharia de produção do espaço.</p>
+      </div>
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(96,165,250,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">04</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:ticket-linear" width="24" class="text-blue-300"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Bilheteria &amp; Acesso</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Integração com plataformas de ingresso, listas, VIP, controle de acesso e relatórios de venda em tempo real.</p>
+      </div>
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(139,92,246,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">05</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:graph-up-linear" width="24" class="text-aura"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Marketing &amp; Tráfego</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Estratégia de divulgação, gestão de tráfego pago, influência, assessoria e ativação de comunidade.</p>
+      </div>
+      <div class="spotlight-card group rounded-[24px] p-8 scroll-reveal" style="--border-gradient: linear-gradient(135deg, rgba(96,165,250,.4), transparent); --border-radius-before:24px;">
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <span class="font-mono text-[11px] text-white/40">06</span>
+          <div class="w-12 h-12 rounded-xl bg-neutral-900 border border-white/10 grid place-items-center group-hover:scale-110 transition-transform"><iconify-icon icon="solar:checklist-minimalistic-linear" width="24" class="text-blue-300"></iconify-icon></div>
+        </div>
+        <h3 class="font-display font-semibold text-xl text-white mb-2 relative z-10">Operação &amp; Logística</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Equipe, segurança, bar, fornecedores, alvarás, contingência e a produção executiva da noite inteira.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== NÚMEROS ===================== -->
+<section class="relative overflow-hidden bg-black pt-32 pb-32 px-6" id="numeros">
+  <div class="aurora aurora-c" style="width:46vw;height:46vw;bottom:-15%;left:-10%;opacity:.5;"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="text-center mb-16 scroll-reveal">
+      <span class="font-mono text-xs text-aura tracking-widest uppercase mb-3 block>02 · Autoridade</span>
+      <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">Números que <span class="font-display font-light text-white/45">provam</span></h2>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="glass-panel rounded-[24px] p-8 text-center scroll-reveal hover:border-white/20 transition">
+        <p class="font-display font-bold text-5xl md:text-6xl text-white tracking-tight text-glow-white"><span data-count="80" data-suffix="+">0</span></p>
+        <p class="text-neutral-400 text-sm mt-2">Eventos produzidos</p>
+      </div>
+      <div class="glass-panel rounded-[24px] p-8 text-center scroll-reveal hover:border-white/20 transition">
+        <p class="font-display font-bold text-5xl md:text-6xl text-gradient tracking-tight"><span data-count="120" data-suffix="k">0</span></p>
+        <p class="text-neutral-400 text-sm mt-2">Pessoas na pista</p>
+      </div>
+      <div class="glass-panel rounded-[24px] p-8 text-center scroll-reveal hover:border-white/20 transition">
+        <p class="font-display font-bold text-5xl md:text-6xl text-white tracking-tight text-glow-white"><span data-count="200" data-suffix="+">0</span></p>
+        <p class="text-neutral-400 text-sm mt-2">Artistas no palco</p>
+      </div>
+      <div class="glass-panel rounded-[24px] p-8 text-center scroll-reveal hover:border-white/20 transition">
+        <p class="font-display font-bold text-5xl md:text-6xl text-gradient tracking-tight"><span data-count="7" data-suffix="">0</span></p>
+        <p class="text-neutral-400 text-sm mt-2">Anos de estrada</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CASES ===================== -->
+<section class="relative overflow-hidden bg-neutral-950 border-y border-white/5 pt-32 pb-32 px-6" id="cases">
+  <div class="absolute right-0 top-1/4 w-[40%] h-[40%] bg-aura/10 blur-[120px] rounded-full pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-16 scroll-reveal">
+      <div>
+        <span class="font-mono text-xs text-aura tracking-widest uppercase mb-3 block>03 · Portfólio</span>
+        <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">Cases que <span class="font-display font-light text-white/45">falam</span></h2>
+      </div>
+      <p class="text-neutral-400 max-w-sm mt-4 md:mt-0 text-sm leading-relaxed">Não falamos de produção na teoria. Aqui está o que construímos, e o que podemos construir pra você.</p>
+    </div>
+
+    <!-- featured -->
+    <div class="spotlight-card group rounded-[32px] overflow-hidden grid grid-cols-1 lg:grid-cols-2 mb-5 scroll-reveal" style="--border-gradient: linear-gradient(45deg, rgba(139,92,246,0), rgba(139,92,246,.4), rgba(139,92,246,0)); --border-radius-before:32px;">
+      <div class="relative min-h-[360px] lg:min-h-full overflow-hidden">
+        <img src="img/case-sadbaile.png" alt="Sad Baile Brutalism" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale-[.3] group-hover:grayscale-0" />
+        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-neutral-950 via-transparent to-transparent"></div>
+      </div>
+      <div class="p-10 md:p-12 flex flex-col justify-center relative z-10">
+        <span class="inline-flex items-center gap-2 font-mono text-xs text-aura mb-4"><iconify-icon icon="solar:star-bold" width="14"></iconify-icon> Case principal</span>
+        <h3 class="font-display font-bold text-3xl md:text-5xl text-white tracking-tight leading-[0.95] mb-4">Sad Baile<br><span class="text-gradient font-light">Brutalism</span></h3>
+        <p class="text-neutral-400 text-sm md:text-base leading-relaxed mb-6">Nossa própria criação, do zero ao esgotado. Rave underground com 2 pistas e open bar de 6h, criada, produzida e operada inteiramente pela MONOLITO, da key art ao último BPM. A prova viva do método full service.</p>
+        <div class="flex flex-wrap gap-2 mb-8">
+          <span class="px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900 text-xs text-neutral-400">Conceito</span>
+          <span class="px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900 text-xs text-neutral-400">Branding</span>
+          <span class="px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900 text-xs text-neutral-400">2 Pistas</span>
+          <span class="px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900 text-xs text-neutral-400">Open Bar</span>
+          <span class="px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900 text-xs text-neutral-400">Operação</span>
+        </div>
+        <a href="#contato" class="hover-magnet group/btn inline-flex items-center gap-2 self-start text-white border border-white/15 bg-white/5 h-11 rounded-full px-6 hover:bg-white/10 transition text-sm font-medium">
+          Quero algo assim <iconify-icon icon="solar:arrow-right-linear" width="18" class="text-aura transition-transform group-hover/btn:translate-x-1"></iconify-icon>
+        </a>
+      </div>
+    </div>
+
+    <!-- two cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="group relative rounded-[28px] overflow-hidden border border-white/10 min-h-[300px] flex items-end scroll-reveal">
+        <img src="img/case-1.jpg" alt="Concreto Sessions" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+        <div class="relative z-10 p-8">
+          <h4 class="font-display font-semibold text-2xl text-white mb-1">Concreto Sessions</h4>
+          <p class="text-neutral-300 text-sm">Série de festas autorais · curadoria techno + estrutura técnica completa.</p>
+        </div>
+      </div>
+      <div class="group relative rounded-[28px] overflow-hidden border border-white/10 min-h-[300px] flex items-end scroll-reveal">
+        <img src="img/case-2.jpg" alt="Festival Parceiro" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+        <div class="relative z-10 p-8">
+          <h4 class="font-display font-semibold text-2xl text-white mb-1">Festival Parceiro</h4>
+          <p class="text-neutral-300 text-sm">Produção white label para produtor externo · 8h, 3 palcos, 4 mil pessoas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROCESSO ===================== -->
+<section class="relative overflow-hidden bg-black pt-32 pb-32 px-6" id="processo">
+  <div class="absolute inset-0 bg-grid opacity-40 pointer-events-none"></div>
+  <div class="aurora aurora-b" style="width:40vw;height:40vw;top:10%;right:-8%;opacity:.45;"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-16 scroll-reveal">
+      <div>
+        <span class="font-mono text-xs text-aura tracking-widest uppercase mb-3 block>04 · Como trabalhamos</span>
+        <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">Do brief <span class="font-display font-light text-white/45">ao afterclap</span></h2>
+      </div>
+      <p class="text-neutral-400 max-w-sm mt-4 md:mt-0 text-sm leading-relaxed">Um método testado em dezenas de noites. Transparente, modular e com você no controle das decisões.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="spotlight-card rounded-[20px] p-6 scroll-reveal" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:20px;">
+        <div class="conic-ring inline-grid place-items-center w-12 h-12 rounded-xl bg-neutral-900 mb-5 font-display font-bold text-aura text-lg relative z-10">01</div>
+        <h4 class="font-display font-semibold text-lg text-white mb-2 relative z-10">Briefing</h4>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Entendemos sua visão, público, verba e ambição. Tudo começa numa conversa honesta.</p>
+      </div>
+      <div class="spotlight-card rounded-[20px] p-6 scroll-reveal" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:20px;">
+        <div class="conic-ring inline-grid place-items-center w-12 h-12 rounded-xl bg-neutral-900 mb-5 font-display font-bold text-aura text-lg relative z-10">02</div>
+        <h4 class="font-display font-semibold text-lg text-white mb-2 relative z-10">Conceito</h4>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Criamos o universo: nome, identidade, lineup alvo e a proposta de experiência.</p>
+      </div>
+      <div class="spotlight-card rounded-[20px] p-6 scroll-reveal" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:20px;">
+        <div class="conic-ring inline-grid place-items-center w-12 h-12 rounded-xl bg-neutral-900 mb-5 font-display font-bold text-aura text-lg relative z-10">03</div>
+        <h4 class="font-display font-semibold text-lg text-white mb-2 relative z-10">Pré-produção</h4>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Orçamento fechado, fornecedores, contratos, cronograma e plano de divulgação.</p>
+      </div>
+      <div class="spotlight-card rounded-[20px] p-6 scroll-reveal" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:20px;">
+        <div class="conic-ring inline-grid place-items-center w-12 h-12 rounded-xl bg-neutral-900 mb-5 font-display font-bold text-aura text-lg relative z-10">04</div>
+        <h4 class="font-display font-semibold text-lg text-white mb-2 relative z-10">Execução</h4>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">A noite acontece. Operamos cada detalhe pra você viver o evento, não trabalhar nele.</p>
+      </div>
+      <div class="spotlight-card rounded-[20px] p-6 scroll-reveal" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:20px;">
+        <div class="conic-ring inline-grid place-items-center w-12 h-12 rounded-xl bg-neutral-900 mb-5 font-display font-bold text-aura text-lg relative z-10">05</div>
+        <h4 class="font-display font-semibold text-lg text-white mb-2 relative z-10">Pós &amp; Dados</h4>
+        <p class="text-neutral-400 text-sm leading-relaxed relative z-10">Relatório de público, vendas e mídia. O aprendizado que faz a próxima ser maior.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DEPOIMENTOS ===================== -->
+<section class="relative overflow-hidden bg-neutral-950 border-y border-white/5 pt-32 pb-32">
+  <div class="max-w-7xl mx-auto px-6 mb-12">
+    <div class="text-center scroll-reveal">
+      <span class="font-mono text-xs text-aura tracking-widest uppercase mb-3 block>05 · Quem confiou</span>
+      <h2 class="text-4xl md:text-6xl font-display font-bold tracking-tight text-white">Na <span class="font-display font-light text-white/45">voz</span> de quem produziu</h2>
+    </div>
+  </div>
+  <div class="overflow-hidden marquee-group">
+    <div class="marquee-mask flex">
+      <div class="animate-marquee-right flex shrink-0 gap-4 pr-4" id="tcards-a"></div>
+      <div class="animate-marquee-right flex shrink-0 gap-4 pr-4" id="tcards-b" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTATO ===================== -->
+<section class="relative overflow-hidden bg-black pt-32 pb-32 px-6 text-center" id="contato">
+  <div class="aurora aurora-a" style="width:50vw;height:50vw;bottom:-25%;left:50%;transform:translateX(-50%);opacity:.5;"></div>
+  <div class="max-w-2xl mx-auto relative z-10">
+    <span class="font-mono text-xs text-aura tracking-widest uppercase mb-5 block scroll-reveal>06 · Vamos construir</span>
+    <h2 class="text-4xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight text-white leading-[0.95] mb-5 scroll-reveal">Tem uma festa<br><span class="font-display font-light text-gradient">na cabeça?</span></h2>
+    <p class="text-neutral-400 text-base md:text-lg leading-relaxed mb-10 scroll-reveal">Conta pra gente. Em até 48h você recebe uma proposta de produção sob medida, sem compromisso.</p>
+
+    <form id="briefForm" onsubmit="return submitBrief(event)" class="glass-panel rounded-[28px] p-8 md:p-10 text-left scroll-reveal ring-glow" style="--border-gradient: linear-gradient(135deg, rgba(139,92,246,.4), transparent); --border-radius-before:28px;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-widest text-white/50 mb-2 block">Nome</label>
+          <input type="text" name="nome" required placeholder="Seu nome" class="ds-input" />
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-widest text-white/50 mb-2 block">WhatsApp</label>
+          <input type="tel" name="fone" required placeholder="(11) 90000-0000" class="ds-input" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-widest text-white/50 mb-2 block">Tipo de evento</label>
+          <select name="tipo" class="ds-input"><option>Rave / Festa underground</option><option>Festival</option><option>Show / lineup</option><option>Evento de marca</option><option>Outro</option></select>
+        </div>
+        <div>
+          <label class="font-mono text-[11px] uppercase tracking-widest text-white/50 mb-2 block">Público estimado</label>
+          <select name="publico" class="ds-input"><option>Até 500</option><option>500 – 1.500</option><option>1.500 – 4.000</option><option>4.000+</option></select>
+        </div>
+      </div>
+      <div class="mb-6">
+        <label class="font-mono text-[11px] uppercase tracking-widest text-white/50 mb-2 block">Conta sua ideia</label>
+        <textarea name="ideia" rows="3" placeholder="Data, cidade, vibe, referências, orçamento aproximado…" class="ds-input resize-none"></textarea>
+      </div>
+      <button type="submit" class="btn-shine hover-magnet w-full inline-flex items-center justify-center gap-2 bg-white text-black font-semibold h-12 rounded-full hover:scale-[1.02] transition-transform">
+        Solicitar proposta <iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon>
+      </button>
+      <p class="text-center text-white/30 text-xs mt-4">Ou chame direto no <a href="#" class="text-aura">WhatsApp</a> · <a href="#" class="text-aura">contato@monolito.studio</a></p>
+      <div id="formOk" class="hidden mt-4 text-center text-sm text-white border border-aura rounded-xl bg-aura-soft py-4 px-4">⚡ Brief recebido! Nossa equipe entra em contato em até 48h. <span class="text-white/40">(demo · conecte ao seu backend/WhatsApp)</span></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="relative overflow-hidden bg-neutral-950 border-t border-white/5 pt-24 pb-12 px-6">
+  <div class="aurora aurora-c" style="width:50vw;height:50vw;bottom:-30%;left:20%;opacity:.4;"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="flex flex-col md:flex-row justify-between gap-10 mb-16">
+      <div class="max-w-sm">
+        <a href="#home" class="font-display font-bold text-2xl tracking-tight flex items-center gap-2 mb-4">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-white text-black font-poster text-xl leading-none">M</span>
+          MONOLITO<span class="text-aura">.</span>
+        </a>
+        <p class="text-neutral-400 text-sm leading-relaxed">Produtora de experiências underground. Do conceito ao amanhecer. A máquina por trás do Sad Baile, agora à disposição da sua festa.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-10 text-sm">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-white/40 mb-4">Navegação</p>
+          <ul class="space-y-3 text-neutral-400">
+            <li><a href="#manifesto" class="nav-link hover:text-white transition">Manifesto</a></li>
+            <li><a href="#servicos" class="nav-link hover:text-white transition">Serviços</a></li>
+            <li><a href="#cases" class="nav-link hover:text-white transition">Cases</a></li>
+            <li><a href="#processo" class="nav-link hover:text-white transition">Processo</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-widest text-white/40 mb-4">Contato</p>
+          <ul class="space-y-3 text-neutral-400">
+            <li><a href="#contato" class="nav-link hover:text-white transition">Solicitar proposta</a></li>
+            <li><a href="#" class="nav-link hover:text-white transition">WhatsApp</a></li>
+            <li><a href="#" class="nav-link hover:text-white transition">Instagram</a></li>
+            <li><a href="#" class="nav-link hover:text-white transition">contato@monolito.studio</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t border-white/5">
+      <p class="font-mono text-[11px] text-white/30">© 2026 MONOLITO · Todos os direitos reservados.</p>
+      <div class="flex items-center gap-4 text-white/40">
+        <a href="#" class="hover:text-aura transition"><iconify-icon icon="solar:gallery-linear" width="20"></iconify-icon></a>
+        <a href="#" class="hover:text-aura transition"><iconify-icon icon="solar:chat-round-line-linear" width="20"></iconify-icon></a>
+        <a href="#" class="hover:text-aura transition"><iconify-icon icon="solar:letter-linear" width="20"></iconify-icon></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+/* Custom cursor */
+(() => {
+  const dot = document.getElementById('cursor-dot'), ring = document.getElementById('cursor-ring');
+  if (!dot || !ring) return;
+  let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+  addEventListener('mousemove', (e) => { mx=e.clientX; my=e.clientY; dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`; });
+  (function loop(){ rx+=(mx-rx)*0.18; ry+=(my-ry)*0.18; ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,.hover-magnet,input,textarea,select').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('is-hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('is-hover'));
+  });
+})();
+
+/* Spotlight var */
+addEventListener('mousemove', (e) => {
+  document.querySelectorAll('.spotlight-card').forEach(card => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mouse-x', (e.clientX-r.left)+'px');
+    card.style.setProperty('--mouse-y', (e.clientY-r.top)+'px');
+  });
+});
+
+/* Magnetic hover */
+document.querySelectorAll('.hover-magnet').forEach(el => {
+  el.addEventListener('mousemove', (e) => {
+    const r = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX-r.left-r.width/2)*0.18}px, ${(e.clientY-r.top-r.height/2)*0.22}px)`;
+  });
+  el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+});
+
+/* HERO particle network */
+(() => {
+  const canvas = document.getElementById('hero-canvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d'); let ps;
+  const resize = () => { canvas.width=innerWidth; canvas.height=innerHeight; };
+  class P { constructor(x,y,dx,dy,s){Object.assign(this,{x,y,dx,dy,s});}
+    draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2); ctx.fillStyle='rgba(196,181,253,0.55)'; ctx.fill(); }
+    update(){ if(this.x>canvas.width||this.x<0)this.dx=-this.dx; if(this.y>canvas.height||this.y<0)this.dy=-this.dy; this.x+=this.dx; this.y+=this.dy; this.draw(); } }
+  const init = () => { ps=[]; const n=(canvas.height*canvas.width)/15000; for(let i=0;i<n;i++){const s=Math.random()*2+0.5; ps.push(new P(Math.random()*canvas.width,Math.random()*canvas.height,Math.random()*0.4-0.2,Math.random()*0.4-0.2,s));} };
+  const connect = () => { for(let a=0;a<ps.length;a++)for(let b=a;b<ps.length;b++){const d=(ps[a].x-ps[b].x)**2+(ps[a].y-ps[b].y)**2; if(d<(canvas.width/9)*(canvas.height/9)){const o=1-d/22000; ctx.strokeStyle=`rgba(139,92,246,${o*0.12})`; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ps[a].x,ps[a].y); ctx.lineTo(ps[b].x,ps[b].y); ctx.stroke();}} };
+  const animate = () => { requestAnimationFrame(animate); ctx.clearRect(0,0,canvas.width,canvas.height); ps.forEach(p=>p.update()); connect(); };
+  resize(); init(); animate(); addEventListener('resize', () => { resize(); init(); });
+})();
+
+/* HERO door reveal */
+(() => {
+  const dl=document.getElementById('door-left'), dr=document.getElementById('door-right'),
+        bg=document.getElementById('hero-bg-image'), hc=document.getElementById('hero-content'), sh=document.getElementById('scroll-hint');
+  addEventListener('scroll', () => {
+    const p = Math.max(0, Math.min(1, scrollY/(innerHeight*1.2))), move=p*60;
+    if(dl&&dr){ dl.style.transform=`translateX(-${move}vw)`; dr.style.transform=`translateX(${move}vw)`; dl.style.opacity=1-p*1.5; dr.style.opacity=1-p*1.5; }
+    if(bg){ bg.style.opacity=p; bg.style.transform=`scale(${0.9+p*0.1})`; bg.style.filter=`blur(${(1-p)*10}px)`; }
+    if(sh) sh.style.opacity=1-p*3;
+    if(hc){ if(p>0.55){ const lp=(p-0.55)*2.4; hc.style.opacity=Math.min(1,lp); hc.style.transform=`translateY(${(1-Math.min(1,lp))*40}px)`; } else hc.style.opacity=0; }
+  });
+})();
+
+/* Scroll reveal + count-up */
+(() => {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('active'); e.target.querySelectorAll('[data-count]').forEach(runCount); if(e.target.matches('[data-count]')) runCount(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.scroll-reveal').forEach(el => obs.observe(el));
+  document.querySelectorAll('[data-count]').forEach(el => obs.observe(el));
+  function runCount(el){
+    if(el._done) return; el._done=true;
+    const target=parseFloat(el.dataset.count), suffix=el.dataset.suffix||'', dur=1500, start=performance.now();
+    (function tick(now){ const t=Math.min(1,(now-start)/dur), v=Math.round(target*(1-Math.pow(1-t,3))); el.textContent=v+suffix; if(t<1) requestAnimationFrame(tick); })(performance.now());
+  }
+})();
+
+/* Topbar hide on scroll down */
+(() => { let last=0; const bar=document.getElementById('topbar'); addEventListener('scroll', () => { const c=pageYOffset; if(!bar)return; bar.style.transform=(c>last&&c>120)?'translateY(-160%)':'translateY(0)'; last=c; }); })();
+
+/* Testimonials marquee */
+(() => {
+  const data = [
+    { n:'Rafa Mendes', r:'Produtor · Coletivo Subsolo', q:'Entreguei uma ideia solta e recebi um evento esgotado. Pensam em coisa que eu nem sabia que existia na produção.' },
+    { n:'Lia Fontes', r:'Promoter · LF Eventos', q:'Operam sob pressão como ninguém. No dia, eu só curti a minha própria festa. Isso não tem preço.' },
+    { n:'Diego Antunes', r:'Sócio · Bunker Club', q:'O nível de identidade visual e som parece de festival grande. E o tratamento é de parceiro, não de fornecedor.' },
+    { n:'Marina Sá', r:'Produtora · Casa Vértice', q:'Transparência total no orçamento e na operação. Virou meu time de produção fixo.' },
+    { n:'Théo Lima', r:'Founder · Noite Bruta', q:'Pegaram um conceito cru e transformaram numa marca que vende ingresso sozinha.' },
+  ];
+  const card = (d) => `
+    <div class="spotlight-card w-[340px] shrink-0 rounded-2xl p-6" style="--border-gradient:linear-gradient(135deg,rgba(139,92,246,.3),transparent);--border-radius-before:16px;">
+      <iconify-icon icon="solar:quote-up-bold" width="28" class="text-aura relative z-10"></iconify-icon>
+      <p class="text-neutral-300 text-sm leading-relaxed my-4 relative z-10">${d.q}</p>
+      <div class="flex items-center gap-3 relative z-10">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-aura to-blue-500 grid place-items-center text-black font-bold text-sm">${d.n.charAt(0)}</div>
+        <div><p class="text-white text-sm font-medium">${d.n}</p><p class="text-white/40 text-xs">${d.r}</p></div>
+      </div>
+    </div>`;
+  const html = data.map(card).join('');
+  const a=document.getElementById('tcards-a'), b=document.getElementById('tcards-b');
+  if(a) a.innerHTML=html; if(b) b.innerHTML=html;
+})();
+
+/* Brief form (demo) */
+function submitBrief(e){
+  e.preventDefault();
+  e.target.querySelector('button[type=submit]').style.display='none';
+  document.getElementById('formOk').classList.remove('hidden');
+  return false;
+}
+</script>
+</body>
+</html>
